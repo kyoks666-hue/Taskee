@@ -31,7 +31,9 @@ jobs:
         run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Upgrade Gradle version
-        run: sed -i 's/gradle-8.14.0-all.zip/gradle-9.3.1-all.zip/g; s/gradle-8.14.0-bin.zip/gradle-9.3.1-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+        run: |
+          sed -i -E 's/gradle-8\.[0-9.]*-all\.zip/gradle-9.3.1-all.zip/g; s/gradle-8\.[0-9.]*-bin\.zip/gradle-9.3.1-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
+          cat android/gradle/wrapper/gradle-wrapper.properties
 
       - name: Build Release APK
         run: flutter build apk --release
