@@ -34,6 +34,8 @@ jobs:
         run: |
           sed -i -E 's/gradle-8\.[0-9.]*-all\.zip/gradle-9.3.1-all.zip/g; s/gradle-8\.[0-9.]*-bin\.zip/gradle-9.3.1-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
           sed -i -E 's/8\.11\.1/9.1.1/g' android/settings.gradle* android/build.gradle*
+          echo "" >> android/gradle.properties
+          echo "android.newDsl=false" >> android/gradle.properties
 
       - name: Build Release APK
         run: flutter build apk --release
