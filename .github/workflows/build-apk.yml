@@ -30,12 +30,19 @@ jobs:
       - name: Generate Hive adapters
         run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Upgrade Gradle and AGP versions
+      - name: Fix Gradle, AGP, and Kotlin DSL
         run: |
           sed -i -E 's/gradle-8\.[0-9.]*-all\.zip/gradle-9.3.1-all.zip/g; s/gradle-8\.[0-9.]*-bin\.zip/gradle-9.3.1-bin.zip/g' android/gradle/wrapper/gradle-wrapper.properties
           sed -i -E 's/8\.11\.1/9.1.1/g' android/settings.gradle* android/build.gradle*
-          echo "" >> android/gradle.properties
-          echo "android.newDsl=false" >> android/gradle.properties
+          python3 -c '
+          with open("android/app/build.gradle.kts", "r") as f:
+              content = f.read()
+          content = content.replace("kotlinOptions {\n        jvmTarget = \"1.8\"\n    }", "")
+          content = content.replace("kotlinOptions {\n        jvmTarget = JavaVersion.VERSION_1_8.toString()\n    }", "")
+          content += "\nkotlin {\n    compilerOptions {\n        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8)\n    }\n}\n"
+          with open("android/app/build.gradle.kts", "w") as f:
+              f.write(content)
+          '
 
       - name: Build Release APK
         run: flutter build apk --release
